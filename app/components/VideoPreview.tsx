@@ -122,10 +122,39 @@ export function VideoPreview({
           <GenButton variant="icon" className="bg-black/50 text-white hover:bg-black/70">
             <Download className="w-4 h-4" />
           </GenButton>
-          <GenButton 
-            variant="icon" 
+          <GenButton
+            variant="icon"
             className="bg-black/50 text-white hover:bg-black/70"
-            onClick={onShare}
+            onClick={async () => {
+              if (!video) return;
+
+              try {
+                const response = await fetch('/api/farcaster/share', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({
+                    videoId: video.videoId,
+                    walletAddress: '0x1234567890123456789012345678901234567890', // Mock wallet address
+                    message: `Check out my AI-generated video: ${video.title}`,
+                    isNFT: video.isNftMinted,
+                  }),
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                  throw new Error(result.error || 'Failed to share to Farcaster');
+                }
+
+                console.log('Shared to Farcaster:', result.cast);
+                // Could show a success toast here
+              } catch (error) {
+                console.error('Farcaster sharing failed:', error);
+                // Could show an error toast here
+              }
+            }}
           >
             <Share2 className="w-4 h-4" />
           </GenButton>

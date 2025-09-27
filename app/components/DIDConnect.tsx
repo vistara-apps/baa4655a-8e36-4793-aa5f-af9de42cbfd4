@@ -33,20 +33,28 @@ export function DIDConnect({ variant = 'button', onConnect }: DIDConnectProps) {
     setError(null);
 
     try {
-      // Simulate DID connection process
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      const mockDID: DIDRecord = {
-        did: `did:example:${Math.random().toString(36).substr(2, 9)}`,
-        verificationStatus: 'verified',
-        linkedWalletAddress: '0x1234...5678', // This would come from wallet
-      };
+      // Call the real DID API
+      const response = await fetch('/api/did/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          walletAddress: '0x1234567890123456789012345678901234567890', // Mock wallet address
+        }),
+      });
 
-      setDidRecord(mockDID);
-      localStorage.setItem('did_record', JSON.stringify(mockDID));
-      onConnect?.(mockDID.did);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'DID connection failed');
+      }
+
+      setDidRecord(result.did);
+      localStorage.setItem('did_record', JSON.stringify(result.did));
+      onConnect?.(result.did.did);
     } catch (err) {
-      setError('Failed to connect DID. Please try again.');
+      setError(err instanceof Error ? err.message : 'Failed to connect DID. Please try again.');
     } finally {
       setIsConnecting(false);
     }
