@@ -1,0 +1,14 @@
+{
+  "name": "AuthentiVid AI",
+  "description": "AuthentiVid AI is a Base Mini App built with Zara.",
+  "image": "https://dummyimage.com/1200x628/0a0b0d/ffffff.png&text=OG",
+  "external_url": "https://baa4655a-8e36-4793-aa5f-af9de42cbfd4.vercel.app",
+  "properties": {
+    "app": {
+      "name": "AuthentiVid AI",
+      "description": "AuthentiVid AI is a Base Mini App built with Zara.",
+      "url": "https://baa4655a-8e36-4793-aa5f-af9de42cbfd4.vercel.app",
+      "icon": "https://0co.to/images/zara-2.png"
+    }
+  }
+}
