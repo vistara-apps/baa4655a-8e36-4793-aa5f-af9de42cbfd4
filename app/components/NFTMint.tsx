@@ -20,29 +20,27 @@ export function NFTMint({ video, variant = 'button', onMintComplete }: NFTMintPr
     setMintError(null);
 
     try {
-      // Create NFT metadata
-      const metadata: NFTMetadata = {
-        name: video.title,
-        description: video.description,
-        image: video.videoUrl?.replace('.mp4', '_thumbnail.jpg') || '',
-        animation_url: video.videoUrl || '',
-        attributes: [
-          { trait_type: 'Style', value: video.generationParams.style || 'Unknown' },
-          { trait_type: 'Duration', value: `${video.generationParams.duration}s` },
-          { trait_type: 'Resolution', value: video.generationParams.resolution || '1080p' },
-          { trait_type: 'Created', value: new Date(video.createdAt).toISOString().split('T')[0] },
-        ],
-      };
+      // Call the real NFT minting API
+      const response = await fetch('/api/nft/mint', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          videoId: video.videoId,
+          walletAddress: '0x1234567890123456789012345678901234567890', // Mock wallet address
+        }),
+      });
 
-      // Simulate NFT minting process
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      const result = await response.json();
 
-      const mockContractAddress = '0x742d35Cc6634C0532925a3b8D0C9C0E3C5C5C5C5';
-      const mockTokenId = Math.floor(Math.random() * 10000).toString();
+      if (!response.ok) {
+        throw new Error(result.error || 'NFT minting failed');
+      }
 
-      onMintComplete?.(mockContractAddress, mockTokenId);
+      onMintComplete?.(result.nft.contractAddress, result.nft.tokenId);
     } catch (error) {
-      setMintError('Failed to mint NFT. Please try again.');
+      setMintError(error instanceof Error ? error.message : 'Failed to mint NFT. Please try again.');
     } finally {
       setIsMinting(false);
     }

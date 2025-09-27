@@ -33,53 +33,40 @@ export function VideoGenerator({ onVideoGenerated, userTokenBalance = 100 }: Vid
     if (!canGenerate) return;
 
     setIsGenerating(true);
-    
-    const newVideo: Video = {
-      videoId: generateVideoId(),
-      userId: 'current-user',
-      title: activeTab === 'template' 
-        ? `${selectedTemplate?.name} Video`
-        : generationRequest.prompt.slice(0, 50) + '...',
-      description: activeTab === 'template'
-        ? `Generated using ${selectedTemplate?.name} template`
-        : generationRequest.prompt,
-      generationParams: {
-        ...generationRequest,
-        templateId: selectedTemplate?.templateId,
-      },
-      createdAt: new Date(),
-      isNftMinted: false,
-      status: 'generating',
-      progress: 0,
-    };
-
-    setCurrentVideo(newVideo);
-
-    // Simulate generation progress
-    const progressInterval = setInterval(() => {
-      setCurrentVideo(prev => {
-        if (!prev) return null;
-        const newProgress = Math.min(prev.progress! + Math.random() * 15, 95);
-        return { ...prev, progress: newProgress };
-      });
-    }, 500);
 
     try {
-      // Simulate generation time
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      
-      const completedVideo: Video = {
-        ...newVideo,
-        status: 'completed',
+      // Call the real API
+      const response = await fetch('/api/generate-video', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt: generationRequest.prompt,
+          style: generationRequest.style,
+          duration: generationRequest.duration,
+          resolution: generationRequest.resolution,
+          templateId: selectedTemplate?.templateId,
+          walletAddress: '0x1234567890123456789012345678901234567890', // Mock wallet address
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Generation failed');
+      }
+
+      // Update video with API response
+      const video: Video = {
+        ...result.video,
         progress: 100,
-        videoUrl: `/videos/${newVideo.videoId}.mp4`, // Mock URL
       };
 
-      clearInterval(progressInterval);
-      setCurrentVideo(completedVideo);
-      onVideoGenerated?.(completedVideo);
+      setCurrentVideo(video);
+      onVideoGenerated?.(video);
     } catch (error) {
-      clearInterval(progressInterval);
+      console.error('Generation failed:', error);
       setCurrentVideo(prev => prev ? { ...prev, status: 'failed' } : null);
     } finally {
       setIsGenerating(false);
