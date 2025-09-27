@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Professional Video Editing Theme - Dark Navy with Gold Accents */
+  --color-bg: #0a0f1c;
+  --color-fg: #e2e8f0;
+  --color-accent: #ffd700;
+  --color-surface: #1a2332;
+  --color-border: #2d3748;
+  --color-muted: #64748b;
+}
+
+[data-theme="celo"] {
+  --color-bg: #000000;
+  --color-fg: #ffffff;
+  --color-accent: #fbcc5c;
+  --color-surface: #1a1a1a;
+  --color-border: #333333;
+  --color-muted: #888888;
+}
+
+[data-theme="solana"] {
+  --color-bg: #1a0d2e;
+  --color-fg: #ffffff;
+  --color-accent: #9945ff;
+  --color-surface: #2a1a4a;
+  --color-border: #4a2a7a;
+  --color-muted: #8a7aa8;
+}
+
+[data-theme="base"] {
+  --color-bg: #0f172a;
+  --color-fg: #f1f5f9;
+  --color-accent: #0052ff;
+  --color-surface: #1e293b;
+  --color-border: #334155;
+  --color-muted: #64748b;
+}
+
+[data-theme="coinbase"] {
+  --color-bg: #0c1426;
+  --color-fg: #f8fafc;
+  --color-accent: #0052ff;
+  --color-surface: #1e2a3a;
+  --color-border: #2d3748;
+  --color-muted: #64748b;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-fg font-semibold;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-surface/80 backdrop-blur-sm border border-border/50 rounded-lg;
+  }
+
+  .btn-primary {
+    @apply bg-gradient-to-r from-accent/90 to-accent text-bg px-6 py-3 rounded-lg font-medium hover:from-accent hover:to-accent/90 transition-all duration-200 shadow-lg hover:shadow-xl;
+  }
+
+  .btn-secondary {
+    @apply bg-surface border border-border text-fg px-6 py-3 rounded-lg font-medium hover:bg-surface/80 transition-all duration-200;
+  }
+
+  .video-preview {
+    @apply relative aspect-video bg-surface rounded-lg overflow-hidden border border-border;
+  }
+
+  .generation-progress {
+    @apply w-full bg-surface rounded-full h-2;
+  }
+
+  .generation-progress-bar {
+    @apply bg-gradient-to-r from-accent/80 to-accent h-2 rounded-full transition-all duration-300;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-accent to-accent/80 bg-clip-text text-transparent;
+  }
+
+  .border-gradient {
+    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+                linear-gradient(45deg, var(--color-accent), var(--color-accent)/0.5) border-box;
+    border: 1px solid transparent;
+  }
+}
